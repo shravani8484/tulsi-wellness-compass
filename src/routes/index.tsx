@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { classify, loadModel } from "@/lib/model";
 import { isSure, topK, type Pred } from "@/lib/predict";
 import { displayName, findPlant, type Lang } from "@/lib/kb";
+import { SplashScreen } from "@/components/SplashScreen";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -29,6 +30,7 @@ function Index() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [modelOk, setModelOk] = useState<boolean | null>(null);
+  const [splash, setSplash] = useState(true);
   const [open, setOpen] = useState(false);
   const imgRef = useRef<HTMLImageElement>(null);
 
@@ -37,6 +39,11 @@ function Index() {
     setAgreed(localStorage.getItem("agreed") === "1");
     loadModel().then(() => setModelOk(true), () => setModelOk(false));
   }, []);
+
+  useEffect(() => {
+    document.body.style.overflow = splash ? "hidden" : "";
+    return () => { document.body.style.overflow = ""; };
+  }, [splash]);
 
   const pick = (f?: File) => {
     if (!f) return;
@@ -60,7 +67,9 @@ function Index() {
   const plant = sure && top ? findPlant(top.label) : undefined;
 
   return (
-    <main className="mx-auto min-h-screen max-w-md px-5 py-8">
+    <>
+      {splash && <SplashScreen ready={modelOk !== null} onEnter={() => setSplash(false)} />}
+      <main className="mx-auto min-h-screen max-w-md px-5 py-8">
       <header className="flex items-center justify-between">
         <h1 className="text-3xl text-primary">LeafLens</h1>
         <select value={lang} onChange={(e) => { setLang(e.target.value as Lang); localStorage.setItem("lang", e.target.value); }}
@@ -141,7 +150,7 @@ function Index() {
       )}
 
       {!agreed && (
-        <div className="fixed inset-0 flex items-center justify-center bg-foreground/60 p-5">
+        <div className="fixed inset-0 z-40 flex items-center justify-center bg-foreground/60 p-5">
           <div className="max-w-sm rounded-3xl bg-card p-6">
             <h2 className="text-xl">Before you start</h2>
             <p className="mt-2 text-sm text-muted-foreground">LeafLens identifies plants and shows traditional uses. It does not diagnose or cure any disease. Always consult a doctor for health problems.</p>
@@ -149,6 +158,7 @@ function Index() {
           </div>
         </div>
       )}
-    </main>
+      </main>
+    </>
   );
 }
