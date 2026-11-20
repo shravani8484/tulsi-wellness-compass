@@ -28,3 +28,5 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Keep splash artwork in a CDN asset pointer and its layout in SplashScreen; this isolates opening-screen styling from identification and medical guidance.
