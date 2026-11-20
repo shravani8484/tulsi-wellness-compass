@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-const MIN_MS = 1900;   // keep the mark on screen long enough to be read
+const MIN_MS = 2800;   // keep the mark on screen long enough to be read (entrance lands at ~2.3s)
 const MAX_MS = 9000;   // never trap the user, even if loading hangs
 const EXIT_MS = 520;   // must match the splash-out animation length
 
