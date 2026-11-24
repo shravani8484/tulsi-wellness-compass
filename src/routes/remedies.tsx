@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -48,7 +49,13 @@ type RemedyRow = {
 function RemediesPage() {
   const [q, setQ] = useState("");
   const [ev, setEv] = useState<string>("all");
+  const { data: user, isLoading: userLoading } = useQuery({
+    queryKey: ["auth-user"],
+    queryFn: async () => (await supabase.auth.getUser()).data.user,
+    staleTime: 60_000,
+  });
   const { data: remedies = [], isLoading } = useQuery({
+    enabled: !!user,
     queryKey: ["remedies"],
     queryFn: async () => {
       const { data, error } = await supabase.from("remedies").select("*, plants(names)").order("name");
@@ -78,6 +85,11 @@ function RemediesPage() {
           Every remedy carries an honest evidence label. Traditional use is not scientific proof —
           always consult a doctor for health problems.
         </p>
+        {!userLoading && !user && (
+          <p className="mt-4 rounded-xl border bg-card p-4 text-sm">
+            Please <Link to="/auth" search={{ redirect: "/remedies" }} className="font-semibold text-primary underline">sign in</Link> to read the remedy library.
+          </p>
+        )}
 
         <div className="mt-5 flex flex-col gap-2 sm:flex-row">
           <div className="flex flex-1 items-center gap-2 rounded-xl border bg-card px-3">
