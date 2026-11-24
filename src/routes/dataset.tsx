@@ -24,22 +24,24 @@ function DatasetPage() {
       <main className="mx-auto max-w-3xl px-4 py-8">
         <h1 className="text-3xl text-primary">Dataset and model</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          LeafLens identifies leaves only with a model trained on a Kaggle Tulasi dataset. No
+          LeafLens identifies leaves only with a model trained on the IEEE DataPort Tulsi leaf dataset. No
           external AI service is used, and no result is ever invented.
         </p>
 
         <section className="mt-6 rounded-3xl border bg-card p-5 text-sm">
           <h2 className="flex items-center gap-2 text-xl"><Database className="h-5 w-5 text-primary" /> Dataset source</h2>
           <ul className="mt-3 ml-4 list-disc space-y-1 text-muted-foreground">
-            <li>Source: Kaggle Tulasi (holy basil) leaf image dataset.</li>
-            <li>Exact dataset URL and image counts: to be filled from the actual dataset once linked — LeafLens does not invent dataset statistics.</li>
+            <li>Source: <a className="text-primary underline" href="https://ieee-dataport.org/documents/tulsi-leaf-quality-assessment-image-dataset" target="_blank" rel="noreferrer">Tulsi Leaf Quality Assessment Image Dataset</a>, IEEE DataPort (DOI 10.21227/cm2j-3p43), by B. Lambture and M. Pradhan.</li>
+            <li>920 original JPG leaf photos collected in Pune and Pandharpur, Maharashtra.</li>
+            <li>Six varieties: Basil Tulsi (136), Krishna Tulsi (154), Lemon Tulsi (162), Pune Ram Tulsi (154), Ram Tulsi (160), Sabja Tulsi (154).</li>
+            <li>Each variety is split into healthy and unhealthy leaves.</li>
             <li>Preprocessing: images resized to 224×224 RGB, split into training and test sets, augmented where appropriate.</li>
             <li>Duplicate and low-quality images are checked during preprocessing.</li>
           </ul>
         </section>
 
         <section className="mt-4 rounded-3xl border bg-card p-5 text-sm">
-          <h2 className="text-xl">Classes ({PLANTS.length})</h2>
+          <h2 className="text-xl">Plants with information cards ({PLANTS.length})</h2>
           <ul className="mt-3 ml-4 list-disc space-y-1 text-muted-foreground">
             {PLANTS.map((p) => (
               <li key={p.key}>
