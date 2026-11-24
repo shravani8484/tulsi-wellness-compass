@@ -6,8 +6,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
 import { LovableMark } from "@lovable.dev/cloud-auth-js/react";
 
-const search = (s: Record<string, unknown>): { redirect?: string } => ({
-  redirect: typeof s.redirect === "string" && s.redirect.startsWith("/") ? s.redirect : undefined,
+const search = (s: Record<string, unknown>): { redirect?: string | undefined } => ({
+  redirect: typeof s["redirect"] === "string" && s["redirect"].startsWith("/") ? s["redirect"] : undefined,
 });
 
 export const Route = createFileRoute("/auth")({
