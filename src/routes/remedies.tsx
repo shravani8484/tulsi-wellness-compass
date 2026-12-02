@@ -1,6 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { createFileRoute } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import type { Lang } from "@/lib/kb";
+import { REMEDY_DETAILS, LABELS, remedyKey } from "@/lib/remedyDetails";
 import { useQuery } from "@tanstack/react-query";
 import { Search, AlertTriangle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -49,6 +51,9 @@ type RemedyRow = {
 function RemediesPage() {
   const [q, setQ] = useState("");
   const [ev, setEv] = useState<string>("all");
+  const [lang, setLang] = useState<Lang>("en");
+  useEffect(() => { setLang((localStorage.getItem("lang") as Lang) || "en"); }, []);
+  const L = LABELS[lang];
   const { data: user, isLoading: userLoading } = useQuery({
     queryKey: ["auth-user"],
     queryFn: async () => (await supabase.auth.getUser()).data.user,
@@ -102,6 +107,16 @@ function RemediesPage() {
             />
           </div>
           <select
+            aria-label={L["lang"]}
+            value={lang}
+            onChange={(e) => { setLang(e.target.value as Lang); localStorage.setItem("lang", e.target.value); }}
+            className="rounded-xl border bg-card px-3 py-2.5 text-sm"
+          >
+            <option value="en">English</option>
+            <option value="kn">ಕನ್ನಡ</option>
+            <option value="te">తెలుగు</option>
+          </select>
+          <select
             value={ev}
             onChange={(e) => setEv(e.target.value)}
             className="rounded-xl border bg-card px-3 py-2.5 text-sm"
@@ -129,17 +144,36 @@ function RemediesPage() {
                   {EVIDENCE_LABELS[r.evidence] ?? r.evidence}
                 </span>
               </div>
-              <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                <p><b>Ingredients:</b> {r.ingredients}</p>
-                <p><b>Preparation:</b> {r.preparation}</p>
-                <p><b>Claimed benefits:</b> {r.claimed_benefits}</p>
-                <p><b>Research references:</b> {r.research_references}</p>
-              </div>
-              <p className="mt-3 text-muted-foreground"><b>Scientific limitations:</b> {r.limitations}</p>
-              <div className="mt-3 rounded-xl bg-warning p-3 text-warning-foreground">
-                <p className="flex items-center gap-1.5"><AlertTriangle className="h-4 w-4" /> <b>Safety:</b> {r.safety_warnings}</p>
-                <p className="mt-1"><b>Do not use if:</b> {r.contraindications}</p>
-              </div>
+              {(() => {
+                const k = remedyKey(r.name);
+                const d = k ? REMEDY_DETAILS[k][lang] : null;
+                if (!d) return (
+                  <div className="mt-3 space-y-2">
+                    <p><b>Ingredients:</b> {r.ingredients}</p>
+                    <p><b>Preparation:</b> {r.preparation}</p>
+                    <p><b>Claimed benefits:</b> {r.claimed_benefits}</p>
+                    <p className="rounded-xl bg-warning p-3 text-warning-foreground"><b>Safety:</b> {r.safety_warnings} {r.contraindications}</p>
+                  </div>
+                );
+                return (
+                  <div className="mt-4 space-y-4 leading-relaxed">
+                    <h3 className="text-lg font-semibold text-primary">{d.title}</h3>
+                    <section><h4 className="font-semibold">{L["about"]}</h4><p className="mt-1">{d.about}</p></section>
+                    <section><h4 className="font-semibold">{L["ingredients"]}</h4><ul className="mt-1 list-disc space-y-1 pl-5">{d.ingredients.map((x) => <li key={x}>{x}</li>)}</ul></section>
+                    <section><h4 className="font-semibold">{L["steps"]}</h4><ol className="mt-1 list-decimal space-y-1 pl-5">{d.steps.map((x) => <li key={x}>{x}</li>)}</ol></section>
+                    <section><h4 className="font-semibold">{L["howToUse"]}</h4><p className="mt-1">{d.howToUse}</p></section>
+                    <section><h4 className="font-semibold">{L["benefits"]}</h4><p className="mt-1">{d.benefits}</p></section>
+                    <section><h4 className="font-semibold">{L["evidence"]}</h4><p className="mt-1 text-muted-foreground">{d.evidence}</p><p className="mt-1 text-xs text-muted-foreground">{r.research_references}</p></section>
+                    <div className="rounded-xl bg-warning p-3 text-warning-foreground">
+                      <p className="flex items-center gap-1.5 font-semibold"><AlertTriangle className="h-4 w-4" /> {L["safety"]}</p>
+                      <ul className="mt-1 list-disc pl-5">{d.safety.map((x) => <li key={x}>{x}</li>)}</ul>
+                      <p className="mt-2 font-semibold">{L["avoidIf"]}</p>
+                      <ul className="mt-1 list-disc pl-5">{d.avoidIf.map((x) => <li key={x}>{x}</li>)}</ul>
+                      <p className="mt-2"><b>{L["seeDoctor"]}:</b> {d.seeDoctor}</p>
+                    </div>
+                  </div>
+                );
+              })()}
             </article>
           ))}
           {!isLoading && filtered.length === 0 && (
